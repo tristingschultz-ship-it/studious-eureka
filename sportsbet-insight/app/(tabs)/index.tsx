@@ -1,31 +1,40 @@
-import { StyleSheet } from 'react-native';
+import React from 'react';
+import { View, ScrollView } from 'react-native';
+import { Text } from '@/components/Themed';
+import { useQuery } from '@tanstack/react-query';
+import { apiClient } from '@/services/api';
+import GameCard from '@/components/ui/GameCard';
+import AIPickCard from '@/components/ui/AIPickCard';
+import NewsCard from '@/components/ui/NewsCard';
+import type { Game, AIPick, NewsArticle } from '@/types/domain';
 
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
+export default function HomeScreen() {
+  const gamesQuery = useQuery<Game[]>({ queryKey: ['games'], queryFn: () => apiClient.listUpcomingGames() });
+  const picksQuery = useQuery<AIPick[]>({ queryKey: ['picks'], queryFn: () => apiClient.listAIPicks() });
+  const newsQuery = useQuery<NewsArticle[]>({ queryKey: ['news'], queryFn: () => apiClient.listNews() });
 
-export default function TabOneScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/(tabs)/index.tsx" />
-    </View>
+    <ScrollView contentContainerStyle={{ padding: 16 }}>
+      <Text style={{ fontSize: 24, fontWeight: 'bold', marginBottom: 12 }}>Upcoming Games</Text>
+      <View>
+        {gamesQuery.data?.map((g) => (
+          <GameCard key={g.id} game={g} />
+        ))}
+      </View>
+
+      <Text style={{ fontSize: 24, fontWeight: 'bold', marginVertical: 12 }}>AI Picks for the Week</Text>
+      <View>
+        {picksQuery.data?.map((p) => (
+          <AIPickCard key={p.id} pick={p} />
+        ))}
+      </View>
+
+      <Text style={{ fontSize: 24, fontWeight: 'bold', marginVertical: 12 }}>Breaking News</Text>
+      <View>
+        {newsQuery.data?.map((n) => (
+          <NewsCard key={n.id} article={n} />
+        ))}
+      </View>
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
-  },
-});
